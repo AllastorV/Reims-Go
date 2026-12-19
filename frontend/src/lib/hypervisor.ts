@@ -11,6 +11,7 @@ interface HypervisorSettingsView {
   badgeClass: 'badge-ok' | 'badge-warn' | 'badge-accent'
   badgeLabel: string
   subLabel: string
+  stateLine: string
   actionLabel: string
   actionVariant: 'primary' | 'secondary'
   targetEnable: boolean
@@ -50,18 +51,24 @@ export function hasHypervisorBlockingWork(
 
 export function buildHypervisorSettingsView(
   locale: Locale,
-  host: Pick<HostReport, 'whpx' | 'pending_hypervisor_boot' | 'hvci_enabled' | 'vbs_running'>,
+  host: Pick<HostReport, 'whpx' | 'pending_hypervisor_boot' | 'hypervisor_boot_launch' | 'hvci_enabled' | 'vbs_running'>,
   config: Pick<Config, 'enable_hypervisor_switch'>,
   hasBlockingWork: boolean,
 ): HypervisorSettingsView {
-  const tr = (k: I18nKey) => t(locale, k)
+  const tr = (k: I18nKey, v?: Record<string, string | number>) => t(locale, k, v)
   const supported = host.whpx !== 'unsupported'
   const gateEnabled = supported && Boolean(config.enable_hypervisor_switch)
   const pending = host.pending_hypervisor_boot === 'auto' || host.pending_hypervisor_boot === 'off'
     ? host.pending_hypervisor_boot
     : ''
+  // The last setting this app wrote may differ from the live WHPX probe.
+  const bootLaunch = host.hypervisor_boot_launch === 'auto' || host.hypervisor_boot_launch === 'off'
+    ? host.hypervisor_boot_launch
+    : ''
+  const running = host.whpx === 'ready'
+  // Keep a way to undo "off" even if VBS kept the hypervisor running.
   const isUndo = pending !== ''
-  const effectiveOn = pending === 'auto' ? true : pending === 'off' ? false : host.whpx === 'ready'
+  const effectiveOn = isUndo ? pending === 'auto' : running && bootLaunch !== 'off'
   const targetEnable = !effectiveOn
 
   let badgeClass: HypervisorSettingsView['badgeClass'] = 'badge-warn'
@@ -76,14 +83,14 @@ export function buildHypervisorSettingsView(
     badgeClass = 'badge-accent'
     badgeKey = 'hypervisorBadgePendingOn'
     subKey = 'hypervisorSubPendingOn'
-  } else if (host.whpx === 'ready') {
+  } else if (running) {
     badgeClass = 'badge-ok'
     badgeKey = 'hypervisorBadgeActive'
-    subKey = 'hypervisorSubActive'
+    subKey = bootLaunch === 'off' ? 'hypervisorSubOffStillRunning' : 'hypervisorSubActive'
   } else if (host.whpx === 'hypervisor_off') {
     badgeClass = 'badge-warn'
     badgeKey = 'hypervisorBadgeOff'
-    subKey = 'hypervisorSubOff'
+    subKey = bootLaunch === 'auto' ? 'hypervisorSubOffRecordedOn' : 'hypervisorSubOff'
   } else if (host.whpx === 'missing') {
     badgeClass = 'badge-warn'
     badgeKey = 'whpxMissingShort'
@@ -97,7 +104,16 @@ export function buildHypervisorSettingsView(
       : 'hypervisorActionEnable'
   const actionVariant: 'primary' | 'secondary' = !isUndo && !effectiveOn ? 'primary' : 'secondary'
   const disableBlockedByVMs = !targetEnable && hasBlockingWork
-  const showHVCINotice = Boolean(host.hvci_enabled || host.vbs_running) && (pending === 'off' || host.whpx === 'ready')
+  const showHVCINotice = Boolean(host.hvci_enabled || host.vbs_running) && (pending === 'off' || running)
+
+  const platformKnown = running || host.whpx === 'hypervisor_off'
+  const bootStale = (bootLaunch === 'auto') !== running
+  const stateLine = bootLaunch === '' || pending !== '' || !platformKnown
+    ? ''
+    : tr(bootStale ? 'hypervisorStateLineStale' : 'hypervisorStateLine', {
+        boot: tr(bootLaunch === 'auto' ? 'hypervisorBadgeActive' : 'hypervisorBadgeOff'),
+        run: tr(running ? 'hypervisorBadgeActive' : 'hypervisorBadgeOff'),
+      })
 
   return {
     supported,
@@ -106,6 +122,7 @@ export function buildHypervisorSettingsView(
     badgeClass,
     badgeLabel: tr(badgeKey),
     subLabel: tr(subKey),
+    stateLine,
     actionLabel: tr(actionKey),
     actionVariant,
     targetEnable,

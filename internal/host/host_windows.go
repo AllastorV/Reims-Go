@@ -53,7 +53,11 @@ const (
 	processPowerThrottlingClass    = 4
 	powerThrottlingCurrentVersion  = 1
 	powerThrottlingExecutionSpeed  = 0x1
-	whvCapHypervisorPresent        = 0x00000001
+	// WinHvPlatform.h: WHvCapabilityCodeHypervisorPresent is 0x00000000.
+	// 0x00000001 is WHvCapabilityCodeFeatures (a feature bitmask whose bit 0
+	// is almost always set), so using it reported a running hypervisor even
+	// after hypervisorlaunchtype was turned off.
+	whvCapHypervisorPresent = 0x00000000
 )
 
 type memoryStatusEx struct {
@@ -159,10 +163,11 @@ func inspectHardware(dataRoot string) Report {
 	}
 	arch := nativeArch()
 	whpx, firmwareVirt := WHPXUnsupported, false
-	var pending string
+	var pending, bootLaunch string
 	if platform("windows", arch).HypervisorBoot {
 		whpx, firmwareVirt = probeWHPXAndFirmware()
 		pending = ReadPendingHypervisorBoot(dataRoot, whpx)
+		bootLaunch = ReadHypervisorBootState(dataRoot)
 	}
 	hvciEnabled, vbsRunning := probeDeviceGuard()
 	rep := Report{
@@ -177,6 +182,7 @@ func inspectHardware(dataRoot string) Report {
 		HVCIEnabled:               hvciEnabled,
 		VBSRunning:                vbsRunning,
 		PendingHypervisorBoot:     pending,
+		HypervisorBootLaunch:      bootLaunch,
 		NeedsColdRebootWorkaround: st.needsColdReboot,
 		GPUs:                      gpusCopy,
 		VulkanProbeError:          st.vulkanProbeError,
