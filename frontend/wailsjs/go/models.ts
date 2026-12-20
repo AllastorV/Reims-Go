@@ -1656,6 +1656,36 @@ export namespace host {
 	        this.detail = source["detail"];
 	    }
 	}
+	export class RawDiskCandidate {
+	    identity?: string;
+	    device_path: string;
+	    disk_number: number;
+	    partition_number?: number;
+	    size_bytes: number;
+	    partition_type_guid?: string;
+	    is_apfs: boolean;
+	    offline: boolean;
+	    read_only: boolean;
+	    label?: string;
+
+	    static createFrom(source: any = {}) {
+	        return new RawDiskCandidate(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.identity = source["identity"];
+	        this.device_path = source["device_path"];
+	        this.disk_number = source["disk_number"];
+	        this.partition_number = source["partition_number"];
+	        this.size_bytes = source["size_bytes"];
+	        this.partition_type_guid = source["partition_type_guid"];
+	        this.is_apfs = source["is_apfs"];
+	        this.offline = source["offline"];
+	        this.read_only = source["read_only"];
+	        this.label = source["label"];
+	    }
+	}
 	export class WHPXCapabilities {
 	    modern_os: boolean;
 	    apic_emulation: boolean;
@@ -3362,6 +3392,7 @@ export namespace reims {
 	    disk_size?: string;
 	    disk?: string;
 	    disk_mode?: string;
+	    physical_disk_id?: string;
 	    disk_controller?: string;
 	    disk_cache?: string;
 	    graphics?: string;
@@ -3397,6 +3428,7 @@ export namespace reims {
 	        this.disk_size = source["disk_size"];
 	        this.disk = source["disk"];
 	        this.disk_mode = source["disk_mode"];
+	        this.physical_disk_id = source["physical_disk_id"];
 	        this.disk_controller = source["disk_controller"];
 	        this.disk_cache = source["disk_cache"];
 	        this.graphics = source["graphics"];

@@ -19,10 +19,10 @@ import (
 
 var _ driver.SuspendDriver = (*ReimsMacOSDriver)(nil)
 
-func (d *ReimsMacOSDriver) vmCapabilities(active rt.Installed, kind string) []string {
+func (d *ReimsMacOSDriver) vmCapabilities(active rt.Installed, kind string, rawDisk bool) []string {
 	caps := d.Capabilities()
 	low := strings.ToLower(kind)
-	if active.Manifest.HasCapability("vm-suspend") && !strings.Contains(low, "arm64") && !strings.Contains(low, "aarch64") {
+	if !rawDisk && active.Manifest.HasCapability("vm-suspend") && !strings.Contains(low, "arm64") && !strings.Contains(low, "aarch64") {
 		caps = append(caps, driver.CapSuspend)
 	}
 	return caps

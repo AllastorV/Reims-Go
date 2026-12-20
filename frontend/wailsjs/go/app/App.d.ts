@@ -201,6 +201,8 @@ export function ListNetworkAdapters():Promise<Array<app.NetworkAdapter>>;
 
 export function ListOfflineReleases():Promise<Array<installer.Release>>;
 
+export function ListPhysicalInstallDisks():Promise<Array<host.RawDiskCandidate>>;
+
 export function ListPlugins():Promise<Array<plugin.PluginInfo>>;
 
 export function ListRemoteRuntimes():Promise<Array<runtime.Remote>>;

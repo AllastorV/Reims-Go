@@ -1341,5 +1341,9 @@
   "err.create_plan.invalid_source": "Unsupported installation source: {source}",
   "err.create_plan.invalid_version": "Unsupported macOS version: {version}",
   "err.vm_activity.invalid_key": "Invalid VM reference: {vm_key}",
-  "err.vm_activity.invalid_limit": "Activity query limit out of range: {limit}"
+  "err.vm_activity.invalid_limit": "Activity query limit out of range: {limit}",
+  "physical_disk.unverified": "The physical disk changed, is online or read-only, or cannot be identified. Check the disk and select it again.",
+  "physical_disk.in_use": "This physical disk is already assigned to another VM.",
+  "physical_disk.autoinstall": "Automatic installation is unavailable for a physical system disk. Install macOS manually.",
+  "physical_disk.suspend": "A physical system disk cannot be suspended safely. Shut down the VM."
 }

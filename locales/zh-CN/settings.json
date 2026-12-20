@@ -581,5 +581,12 @@
   "agentTakeoverPauseSeconds": "{seconds} 秒",
   "settingsWindowHotkeySection": "窗口与快捷键",
   "settingsTroubleshootSub": "导出排障包、查看日志与强制退出",
-  "settingsTabAbout": "关于"
+  "settingsTabAbout": "关于",
+  "physicalTarget": "物理系统盘",
+  "physicalList": "选择离线物理盘",
+  "physicalHint": "仅列出可识别且可写的 Windows 离线整盘。选择后需手动安装系统。",
+  "physicalNone": "没有可用的离线整盘。请检查磁盘状态和访问权限。",
+  "physicalConfirm": "安装可能清除整块物理盘上的数据。请核对盘号和容量，确认已备份。",
+  "physicalUse": "确认使用此盘",
+  "physicalReset": "改用虚拟硬盘"
 }

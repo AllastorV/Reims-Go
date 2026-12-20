@@ -12,6 +12,7 @@ import {
 import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 import { I18nKey, t } from '../i18n'
 import { hasVisibleDialog } from '../lib/dialogState'
+import { isWindowsRawDevicePath } from '../lib/diskPaths'
 import {
   canShowMacOSRestorePoints,
   defaultEndpointAction,
@@ -129,7 +130,7 @@ export const VMPage: React.FC<Props> = ({
   vmIconChoice,
   onVMIconChange,
   state,
-  canSuspend = false,
+  canSuspend: suspendSupported = false,
   currentAgentVersion,
   guideActive = false,
   installGuideEnabled = false,
@@ -176,10 +177,11 @@ export const VMPage: React.FC<Props> = ({
   const guestToolsLocked = suspended || state === 'suspending' || state === 'resuming'
   const resumeHintId = useId()
   const installing = !!detail && (detail.has_installer || detail.recovery_mode)
+  const rawSystemDisk = isWindowsRawDevicePath(vmInfo?.disk_path) || isWindowsRawDevicePath(detail?.disk)
+  const canSuspend = suspendSupported && !rawSystemDisk
   const vmKey = `${driverID}:${name}`
   const transitioning = state === 'starting' || state === 'stopping' || state === 'suspending' || state === 'resuming'
   const isMacOSDriver = isMacOSDriverID(driverID)
-
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('config')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
@@ -356,9 +358,8 @@ export const VMPage: React.FC<Props> = ({
   const dropStyle = detail && !installing
     ? ({ '--wails-drop-target': 'drop' } as React.CSSProperties)
     : undefined
-
   const matchedAutoInstaller = (autoInstallers ?? []).find((p) => !p.guest_families?.length || p.guest_families.includes(guestFamily))
-  const showAutoInstaller = !!matchedAutoInstaller && (
+  const showAutoInstaller = !rawSystemDisk && !!matchedAutoInstaller && (
     installing || phase === 'installer' || phase === 'recovery' || agentSession?.plugin_id === matchedAutoInstaller.plugin_id
   )
 

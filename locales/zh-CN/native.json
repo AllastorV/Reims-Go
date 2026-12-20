@@ -1341,5 +1341,9 @@
   "err.create_plan.invalid_source": "不支持的安装来源：{source}",
   "err.create_plan.invalid_version": "不支持的 macOS 版本：{version}",
   "err.vm_activity.invalid_key": "无效的虚拟机引用：{vm_key}",
-  "err.vm_activity.invalid_limit": "活动查询条数超出允许范围：{limit}"
+  "err.vm_activity.invalid_limit": "活动查询条数超出允许范围：{limit}",
+  "physical_disk.unverified": "所选物理盘已变化、联机、只读或无法验证身份。请检查磁盘并重新选择。",
+  "physical_disk.in_use": "该物理盘已分配给另一台虚拟机。",
+  "physical_disk.autoinstall": "物理系统盘不支持自动安装，请手动安装 macOS。",
+  "physical_disk.suspend": "物理系统盘无法安全挂起，请关闭虚拟机。"
 }

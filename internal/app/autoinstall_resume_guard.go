@@ -9,8 +9,17 @@ import (
 
 	"github.com/Nwflower/reims-go/internal/control"
 	"github.com/Nwflower/reims-go/internal/driver"
+	"github.com/Nwflower/reims-go/internal/host"
+	"github.com/Nwflower/reims-go/internal/i18n"
 	"github.com/Nwflower/reims-go/internal/plugin"
 )
+
+func (a *App) validateAutoInstallTarget(vm driver.VMInfo) error {
+	if host.IsWindowsRawDevicePath(vm.DiskPath) || host.IsWindowsRawDevicePath(vm.DiskSummary) {
+		return i18n.NewCodedError(a.locale(), "E_AUTOINSTALL_RAW_DISK", "physical_disk.autoinstall", nil, nil)
+	}
+	return a.validateAutoInstallDriver(vm.DriverID)
+}
 
 // validateAutoInstallDriver verifies that driverID can drive unattended
 // installation via console/QMP capabilities (with Stambha fallback before init).
