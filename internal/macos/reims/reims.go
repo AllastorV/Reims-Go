@@ -32,6 +32,7 @@ type Client struct {
 	imagesDir   string
 	tempDir     string
 	qemuPath    string
+	qemuImgPath string
 	registryDir string
 	probeGPUs   func() []host.GPUInfo
 	statFile    func(string) (os.FileInfo, error)
@@ -42,6 +43,7 @@ func NewClient(cfg *config.Config, installed rt.Installed) *Client {
 	c := &Client{
 		Binary:           installed.ReimsCtlPath(),
 		qemuPath:         installed.QemuPath(),
+		qemuImgPath:      installed.QemuImgPath(),
 		Env:              rt.BuildChildEnv(cfg, installed),
 		DisplayFixedMode: installed.Manifest.HasCapability("display-fixed-mode"),
 		WindowAspectLock: installed.Manifest.HasCapability(rt.WindowAspectLockCapability),
