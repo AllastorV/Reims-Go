@@ -71,33 +71,18 @@ func (g *fakeGitHub) source() Source {
 }
 
 func TestDefaultSourceRepository(t *testing.T) {
-	t.Setenv("REIMS_GO_RUNTIME_RELEASES_REPO", "")
-	t.Setenv("REIMS_GO_RELEASES_REPO", "example/app") // app updates only
-	if got := DefaultSource().Repo; got != "reims-go/reims-vgpu" {
-		t.Fatalf("default runtime repository = %q", got)
-	}
 	t.Setenv("REIMS_GO_RUNTIME_RELEASES_REPO", "example/runtime")
-	if got := DefaultSource().Repo; got != "example/runtime" {
-		t.Fatalf("overridden runtime repository = %q", got)
+	if got := DefaultSource().Repo; got != "reims-go/reims-vgpu" {
+		t.Fatalf("runtime repository = %q, environment must not override it", got)
 	}
 }
 
-func TestListRemoteFallsBackFromUnavailableDefaultRepository(t *testing.T) {
+func TestListRemoteDoesNotFallBackToAnotherRepository(t *testing.T) {
 	g := newFakeGitHub(t)
 	src := g.source()
-	src.Repo = DefaultReleasesRepo // This repository returns 404 in the fixture.
-	stable, err := src.ListRemote(context.Background(), false)
-	if err != nil || len(stable) != 1 || stable[0].Commit != "0000old" {
-		t.Fatalf("fallback stable releases = %+v, err = %v", stable, err)
-	}
-	all, err := src.ListRemote(context.Background(), true)
-	if err != nil || len(all) != 2 || all[0].Commit != "abc1234" {
-		t.Fatalf("fallback alpha and stable releases = %+v, err = %v", all, err)
-	}
-
-	src.Repo = "example/runtime"
+	src.Repo = DefaultReleasesRepo
 	if list, err := src.ListRemote(context.Background(), true); err == nil {
-		t.Fatalf("custom repository attempted fallback, releases = %+v", list)
+		t.Fatalf("unavailable default repository fell back, releases = %+v", list)
 	}
 }
 

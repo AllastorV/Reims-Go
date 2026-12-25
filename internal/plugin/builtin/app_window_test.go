@@ -24,6 +24,9 @@ func TestAppWindowPluginDefaultOffAndCLIState(t *testing.T) {
 		t.Fatalf("default app window plugin state: %+v", info)
 	}
 	assertAppWindowContributions(t, reg, false)
+	if err := reg.SetDesired(t.Context(), IDGuestTools, true); err != nil {
+		t.Fatal(err)
+	}
 	if err := reg.SetDesired(t.Context(), IDAppWindow, true); err != nil {
 		t.Fatal(err)
 	}

@@ -26,8 +26,7 @@ type execAllowEntry struct {
 var interactiveOrDetachedExecAllowlist = map[string]execAllowEntry{
 	"internal/app/endpoints_flow.go:(*App).OpenVMEndpoint#1":                {arg0: "spec.exe", reason: "launches interactive external viewer/terminal for VM endpoint"},
 	"internal/app/ssh_flow.go:(*App).OpenSSHTerminal#1":                     {arg0: "spec.exe", reason: "opens interactive SSH terminal window (non-Windows/custom spec)"},
-	"internal/app/ssh_flow.go:(*App).OpenSSHTerminal#2":                     {arg0: "wt", reason: "opens interactive Windows Terminal SSH tab"},
-	"internal/app/ssh_flow.go:(*App).OpenSSHTerminal#3":                     {arg0: "ps", reason: "opens interactive PowerShell SSH window"},
+	"internal/app/ssh_flow.go:(*App).OpenSSHTerminal#2":                     {arg0: "spec.exe", reason: "opens interactive Windows Terminal or console SSH window"},
 	"internal/app/ssh_flow.go:(*App).OpenVSCodeSSH#1":                       {arg0: "bin", reason: "opens external VS Code editor window"},
 	"internal/cli/handoff_windows.go:spawnWindowWithDataRoot#1":             {arg0: "exe", reason: "hands off control to desktop GUI executable"},
 	"internal/host/open_windows.go:OpenFolder#1":                            {arg0: `"explorer.exe"`, reason: "launches Windows Explorer desktop window"},

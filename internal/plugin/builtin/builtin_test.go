@@ -69,7 +69,7 @@ func TestBuiltinClipboardAndInputLifecycleZeroResidue(t *testing.T) {
 	if err := RegisterAll(reg, cb, nil); err != nil {
 		t.Fatalf("RegisterAll: %v", err)
 	}
-	reg.Reconcile(context.Background())
+	enableGuestBridges(t, reg)
 
 	// Clipboard extension should be active and have mounted /v1/clipboard + watcher.
 	if !reg.IsActive(IDGuestTools) || !reg.IsActive(IDClipboard) {
@@ -150,7 +150,7 @@ func TestGuestToolsInputBridgeEnvGating(t *testing.T) {
 	if err := RegisterAll(reg, cb, nil); err != nil {
 		t.Fatalf("RegisterAll: %v", err)
 	}
-	reg.Reconcile(context.Background())
+	enableGuestBridges(t, reg)
 
 	vmDir := t.TempDir()
 	dispatch := func(caps []string) map[string]string {
@@ -366,4 +366,18 @@ func TestNpcapBridgeRestorationBelongsToPluginScope(t *testing.T) {
 	if !stopped || restoreCtx.Err() == nil {
 		t.Fatal("插件停用没有先取消并等待恢复任务")
 	}
+}
+
+func enableGuestBridges(t *testing.T, reg *plugin.Registry) {
+	t.Helper()
+	reg.Reconcile(context.Background())
+	if reg.IsActive(IDGuestTools) || reg.IsActive(IDClipboard) {
+		t.Fatal("guest tools and clipboard must be off by default")
+	}
+	for _, id := range []string{IDGuestTools, IDClipboard} {
+		if err := reg.SetDesired(context.Background(), id, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reg.Reconcile(context.Background())
 }

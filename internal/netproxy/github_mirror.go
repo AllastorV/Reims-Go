@@ -25,6 +25,8 @@ const (
 	githubMirrorTestTimeout = 10 * time.Second
 )
 
+var MirrorDisabled = true
+
 // GitHubMirrorConfig configures optional China mirror acceleration for
 // read-only GitHub asset/raw fetches. Enabled is false by default.
 type GitHubMirrorConfig struct {
@@ -209,7 +211,7 @@ func RewriteGitHubURL(rawURL string) string {
 // In {path} mode (e.g. https://mirror.example.com/{path}):
 //   - github.com paths directly replace https://github.com/ with the mirror template.
 func RewriteGitHubURLWith(cfg GitHubMirrorConfig, rawURL string) string {
-	if !cfg.Enabled {
+	if MirrorDisabled || !cfg.Enabled {
 		return rawURL
 	}
 	normalized, err := cfg.Normalize()
@@ -353,6 +355,9 @@ func TestGitHubMirror(ctx context.Context, cfg GitHubMirrorConfig) (GitHubMirror
 }
 
 func testGitHubMirrorWithClient(ctx context.Context, client *http.Client, cfg GitHubMirrorConfig, probeURL string) (GitHubMirrorTestResult, error) {
+	if MirrorDisabled {
+		return GitHubMirrorTestResult{}, errors.New("GitHub mirror is disabled in this build")
+	}
 	candidate := GitHubMirrorConfig{Enabled: true, URL: cfg.URL}
 	normalized, err := candidate.Normalize()
 	if err != nil {

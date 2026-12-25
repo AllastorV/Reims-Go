@@ -59,7 +59,11 @@ func (a *App) GetVMSSHUser(driverID, name string) string {
 	if err != nil {
 		return ""
 	}
-	return strings.TrimSpace(string(b))
+	user := strings.TrimSpace(string(b))
+	if !safeSSHUserRe.MatchString(user) {
+		return ""
+	}
+	return user
 }
 
 // SetVMSSHUser persists the preferred SSH login user for a VM.
@@ -122,6 +126,9 @@ func (a *App) OpenSSHTerminal(driverID, name, user string) error {
 	if user == "" {
 		user = endpointUser
 	}
+	if user != "" && !safeSSHUserRe.MatchString(user) {
+		return fmt.Errorf("invalid SSH username %q", user)
+	}
 	if runtime.GOOS == "darwin" {
 		spec, err := macSSHTerminalLaunch(sshHost, sshPort, user)
 		if err != nil {
@@ -138,15 +145,8 @@ func (a *App) OpenSSHTerminal(driverID, name, user string) error {
 		target = user + "@" + sshHost
 	}
 	portStr := fmt.Sprintf("%d", sshPort)
-	var cmd *exec.Cmd
-	if wt, err := exec.LookPath("wt.exe"); err == nil {
-		cmd = exec.Command(wt, "new-tab", "--title", name, "ssh", "-p", portStr, target)
-	} else if ps, err := exec.LookPath("powershell.exe"); err == nil {
-		cmd = exec.Command(ps, "-NoExit", "-Command", fmt.Sprintf("ssh -p %s %s", portStr, target))
-	} else {
-		return fmt.Errorf("neither Windows Terminal (wt.exe) nor powershell.exe was found")
-	}
-	if err := cmd.Start(); err != nil {
+	spec := terminalLaunch(exec.LookPath, name, "ssh", "-p", portStr, target)
+	if err := exec.Command(spec.exe, spec.args...).Start(); err != nil {
 		return fmt.Errorf("open SSH terminal: %w", err)
 	}
 	a.emitVMLogForDriver(driverID, name, fmt.Sprintf("Opened SSH terminal (%s -p %s)", target, portStr))
@@ -190,6 +190,9 @@ func (a *App) WriteSSHConfig(driverID, name, user string) (string, error) {
 	}
 	if user == "" {
 		user = endpointUser
+	}
+	if user != "" && !safeSSHUserRe.MatchString(user) {
+		return "", fmt.Errorf("invalid SSH username %q", user)
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {

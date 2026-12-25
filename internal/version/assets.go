@@ -43,6 +43,9 @@ func (s Source) selectAsset(info *UpdateInfo, best releaseCandidate) {
 			if info.DownloadURL != "" && digest == "" {
 				continue
 			}
+			if a.URL != officialReleases+"/download/"+best.rel.TagName+"/"+a.Name {
+				continue
+			}
 		case "darwin-arm64":
 			if name != base+"darwin-arm64.zip" && name != base+"macos-arm64.zip" && name != base+"darwin-arm64.dmg" && name != base+"macos-arm64.dmg" {
 				continue

@@ -256,9 +256,8 @@ func TestPinnedBootAssetsMetadataAndMirrorCompatibility(t *testing.T) {
 			t.Fatalf("asset %s has no source URLs", asset.Name)
 		}
 		if strings.HasPrefix(urls[0], "https://github.com/") {
-			rewritten := netproxy.RewriteGitHubURLWith(mirror, urls[0])
-			if rewritten == urls[0] || !strings.HasPrefix(rewritten, netproxy.DefaultGitHubMirrorURL+"/") {
-				t.Fatalf("GitHub asset %s did not rewrite through mirror: %s", asset.Name, rewritten)
+			if rewritten := netproxy.RewriteGitHubURLWith(mirror, urls[0]); rewritten != urls[0] {
+				t.Fatalf("GitHub asset %s must stay direct: %s", asset.Name, rewritten)
 			}
 		}
 	}

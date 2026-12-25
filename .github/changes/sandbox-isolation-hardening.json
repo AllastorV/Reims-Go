@@ -1,0 +1,7 @@
+{
+  "group": "security",
+  "order": 10,
+  "authors": ["AllastorV"],
+  "zh": "加固分支：GitHub 镜像停用，插件市场仅安装已签名包且不再按索引自动授权，高风险权限需原生对话框确认，应用更新仅来自本仓库，macOS 恢复镜像强制 HTTPS，新安装默认关闭剪贴板与 Guest Tools，修复 SSH 用户名注入，新增 `-set netdev.net0.restrict=on` 隔离与 `reims-go vm isolation` 检查，以及 tools/sandbox-test 隔离测试脚本。",
+  "en": "Hardened fork: GitHub mirror off, plugin market installs only signed packages and no longer auto-approves from the index, high-risk permissions need a native confirmation, app updates only from this repository, macOS recovery forced to HTTPS, clipboard and Guest Tools off on fresh installs, SSH user injection fixed, `-set netdev.net0.restrict=on` isolation with a `reims-go vm isolation` check, and the tools/sandbox-test isolated test runner."
+}

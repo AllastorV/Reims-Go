@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -76,37 +77,17 @@ func newTrustTestManager(t *testing.T) *plugin.Manager {
 	return mgr
 }
 
-func TestFirstPartyIndexVouchesForInstalls(t *testing.T) {
+func TestMarketRefusesUnsignedOfficialEntry(t *testing.T) {
 	const id = "official.theme.calm"
 	srv, _ := marketFixture(t, id, plugin.TrustOfficial, nil)
-
-	install := func(firstParty bool) plugin.TrustLevel {
-		mgr := newTrustTestManager(t)
-		mc := market.NewMarketClient(market.MarketClientOptions{
-			Layout: mgr.Layout(), HostVersion: "0.2.10",
-			URLs: []string{srv.URL + "/index.json"}, CacheTTL: time.Minute,
-			AllowInsecureLocalhost: true, FirstParty: firstParty,
-		})
-		browse := mc.Browse(context.Background(), nil, market.MarketBrowseOptions{})
-		if len(browse.Items) != 1 {
-			t.Fatalf("browse items = %d", len(browse.Items))
-		}
-		info, err := mc.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{})
-		if err != nil {
-			t.Fatalf("install: %v", err)
-		}
-		// The card must promise what the install delivers.
-		if shown := browse.Items[0].Entry.Trust; shown != info.Trust {
-			t.Fatalf("market shows %q but install got %q", shown, info.Trust)
-		}
-		return info.Trust
-	}
-
-	if got := install(true); got != plugin.TrustOfficial {
-		t.Fatalf("first-party index install trust = %q, want official", got)
-	}
-	if got := install(false); got != plugin.TrustCommunity {
-		t.Fatalf("third-party index install trust = %q, want community", got)
+	mgr := newTrustTestManager(t)
+	mc := market.NewMarketClient(market.MarketClientOptions{
+		Layout: mgr.Layout(), HostVersion: "0.2.10",
+		URLs: []string{srv.URL + "/index.json"}, CacheTTL: time.Minute,
+		AllowInsecureLocalhost: true, FirstParty: true,
+	})
+	if _, err := mc.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{}); err == nil || !strings.Contains(err.Error(), "signed package") {
+		t.Fatalf("unsigned official entry must be refused, got %v", err)
 	}
 }
 
@@ -143,12 +124,8 @@ func TestStaleIndexDoesNotVouch(t *testing.T) {
 	if peek := staleClient.Peek(nil, market.MarketBrowseOptions{}); !peek.Stale || len(peek.Items) != 1 || peek.Items[0].Entry.Trust != plugin.TrustCommunity {
 		t.Fatalf("peek after stale browse must keep community trust, got stale=%v items=%+v", peek.Stale, peek.Items)
 	}
-	info, err := staleClient.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{})
-	if err != nil {
-		t.Fatalf("install: %v", err)
-	}
-	if info.Trust != plugin.TrustCommunity {
-		t.Fatalf("install from stale cache trust = %q, want community", info.Trust)
+	if _, err := staleClient.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{}); err == nil {
+		t.Fatal("unsigned install from stale cache must be refused")
 	}
 
 	// Online success followed by a failed force-refresh must also stay stale/community on subsequent Browse.
@@ -182,31 +159,6 @@ func TestStaleIndexDoesNotVouch(t *testing.T) {
 	failRemote = false
 	if recovered := liveClient.Browse(context.Background(), nil, market.MarketBrowseOptions{}); recovered.Stale || recovered.Source != "remote" || recovered.Items[0].Entry.Trust != plugin.TrustOfficial {
 		t.Fatalf("non-forced Browse after recovery stayed stale: source=%q stale=%v trust=%q", recovered.Source, recovered.Stale, recovered.Items[0].Entry.Trust)
-	}
-}
-
-func TestOfficialMarketInstallEnablesAndRecordsPermissions(t *testing.T) {
-	const id = "official.theme.clip"
-	srv, _ := marketFixture(t, id, plugin.TrustOfficial, []string{"host:clipboard"})
-	mgr := newTrustTestManager(t)
-	mc := market.NewMarketClient(market.MarketClientOptions{
-		Layout: mgr.Layout(), HostVersion: "0.2.10",
-		URLs: []string{srv.URL + "/index.json"}, CacheTTL: time.Minute,
-		AllowInsecureLocalhost: true, FirstParty: true,
-	})
-	info, err := mc.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{})
-	if err != nil {
-		t.Fatalf("install: %v", err)
-	}
-	if info.Trust != plugin.TrustOfficial || info.NeedsApproval || !info.Enabled || info.State != plugin.StateActive ||
-		!slices.Equal(info.ApprovedPermissions, []string{"host:clipboard"}) {
-		t.Fatalf("expected one-click activation with permission recorded: %+v", info)
-	}
-	if err := mgr.Disable(context.Background(), id); err != nil {
-		t.Fatal(err)
-	}
-	if err := mgr.Enable(context.Background(), id, false); err != nil {
-		t.Fatalf("re-enable official market plugin: %v", err)
 	}
 }
 

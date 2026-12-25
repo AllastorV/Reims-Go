@@ -51,8 +51,8 @@ func TestCheckUpdateFindsNewerStableOnly(t *testing.T) {
 				"html_url":"https://github.com/Nwflower/Reims-Go/releases/tag/v0.2.2",
 				"assets":[
 					{"name":"reims-go-cli-v0.2.2-windows-amd64.exe","size":11000000,"browser_download_url":"https://example.test/cli.exe","digest":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
-					{"name":"reims-go-v0.2.2-windows-amd64.exe","size":14000000,"browser_download_url":"https://example.test/gui.exe","digest":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-					{"name":"reims-go-v0.2.2-windows-amd64.zip","size":6000000,"browser_download_url":"https://example.test/gui.zip"}
+					{"name":"reims-go-v0.2.2-windows-amd64.exe","size":14000000,"browser_download_url":"https://github.com/AllastorV/Reims-Go/releases/download/v0.2.2/reims-go-v0.2.2-windows-amd64.exe","digest":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+					{"name":"reims-go-v0.2.2-windows-amd64.zip","size":6000000,"browser_download_url":"https://github.com/AllastorV/Reims-Go/releases/download/v0.2.2/reims-go-v0.2.2-windows-amd64.zip"}
 				]
 			}
 		]`))
@@ -70,7 +70,7 @@ func TestCheckUpdateFindsNewerStableOnly(t *testing.T) {
 	if info.Latest != "v0.2.2" {
 		t.Fatalf("Latest = %q, want v0.2.2", info.Latest)
 	}
-	if info.AssetName != "reims-go-v0.2.2-windows-amd64.exe" || info.DownloadURL != "https://example.test/gui.exe" {
+	if info.AssetName != "reims-go-v0.2.2-windows-amd64.exe" || info.DownloadURL != "https://github.com/AllastorV/Reims-Go/releases/download/v0.2.2/reims-go-v0.2.2-windows-amd64.exe" {
 		t.Fatalf("unexpected asset: %+v", info)
 	}
 	wantSum := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -120,7 +120,7 @@ func TestCheckUpdateChannels(t *testing.T) {
 				"published_at":"2026-11-30T07:00:00Z",
 				"html_url":"https://github.com/Nwflower/Reims-Go/releases/tag/dev",
 				"assets":[
-					{"name":"reims-go-v0.2.9-dev-0123456-windows-amd64.exe","size":15000000,"browser_download_url":"https://example.test/dev.exe"},
+					{"name":"reims-go-v0.2.9-dev-0123456-windows-amd64.exe","size":15000000,"browser_download_url":"https://github.com/AllastorV/Reims-Go/releases/download/dev/reims-go-v0.2.9-dev-0123456-windows-amd64.exe"},
 					{"name":"SHA256SUMS.txt","size":200,"browser_download_url":"https://example.test/dev/SHA256SUMS.txt"}
 				]
 			},
@@ -132,7 +132,7 @@ func TestCheckUpdateChannels(t *testing.T) {
 				"published_at":"2026-11-29T12:00:00Z",
 				"html_url":"https://github.com/Nwflower/Reims-Go/releases/tag/v0.2.9-alpha.1",
 				"assets":[
-					{"name":"reims-go-v0.2.9-alpha.1-windows-amd64.exe","size":14500000,"browser_download_url":"https://example.test/alpha.exe"},
+					{"name":"reims-go-v0.2.9-alpha.1-windows-amd64.exe","size":14500000,"browser_download_url":"https://github.com/AllastorV/Reims-Go/releases/download/v0.2.9-alpha.1/reims-go-v0.2.9-alpha.1-windows-amd64.exe"},
 					{"name":"SHA256SUMS.txt","size":200,"browser_download_url":"https://example.test/alpha/SHA256SUMS.txt"}
 				]
 			},
@@ -144,7 +144,7 @@ func TestCheckUpdateChannels(t *testing.T) {
 				"published_at":"2026-11-28T00:00:00Z",
 				"html_url":"https://github.com/Nwflower/Reims-Go/releases/tag/v0.2.8",
 				"assets":[
-					{"name":"reims-go-v0.2.8-windows-amd64.exe","size":14000000,"browser_download_url":"https://example.test/stable.exe"},
+					{"name":"reims-go-v0.2.8-windows-amd64.exe","size":14000000,"browser_download_url":"https://github.com/AllastorV/Reims-Go/releases/download/v0.2.8/reims-go-v0.2.8-windows-amd64.exe"},
 					{"name":"SHA256SUMS.txt","size":200,"browser_download_url":"https://example.test/stable/SHA256SUMS.txt"}
 				]
 			}
@@ -168,7 +168,7 @@ func TestCheckUpdateChannels(t *testing.T) {
 	if err != nil {
 		t.Fatalf("alpha: %v", err)
 	}
-	if !al.HasUpdate || al.Latest != "v0.2.9-alpha.1" || al.Channel != ChannelAlpha || al.DownloadURL != "https://example.test/alpha.exe" {
+	if !al.HasUpdate || al.Latest != "v0.2.9-alpha.1" || al.Channel != ChannelAlpha || al.DownloadURL != "https://github.com/AllastorV/Reims-Go/releases/download/v0.2.9-alpha.1/reims-go-v0.2.9-alpha.1-windows-amd64.exe" {
 		t.Fatalf("alpha = %+v", al)
 	}
 
@@ -177,7 +177,7 @@ func TestCheckUpdateChannels(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dev: %v", err)
 	}
-	if !dv.HasUpdate || dv.Latest != "v0.2.9-dev-0123456" || dv.Channel != ChannelDev || dv.DownloadURL != "https://example.test/dev.exe" {
+	if !dv.HasUpdate || dv.Latest != "v0.2.9-dev-0123456" || dv.Channel != ChannelDev || dv.DownloadURL != "https://github.com/AllastorV/Reims-Go/releases/download/dev/reims-go-v0.2.9-dev-0123456-windows-amd64.exe" {
 		t.Fatalf("dev non-monotonic SHA = %+v", dv)
 	}
 

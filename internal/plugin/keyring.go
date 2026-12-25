@@ -46,6 +46,9 @@ func DefaultKeyring() []SigningKey {
 		var list []rawSigningKey
 		if err := json.Unmarshal(raw, &list); err == nil {
 			for _, rk := range list {
+				if rk.Trust == TrustOfficial {
+					rk.Trust = TrustVerified
+				}
 				if k, err := parseSigningKey(rk); err == nil {
 					out = append(out, k)
 				}

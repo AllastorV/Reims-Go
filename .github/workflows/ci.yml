@@ -123,10 +123,3 @@ jobs:
       - name: WebView2 first-launch smoke
         timeout-minutes: 3
         run: node scripts/test.mjs webview2 .debug/runs/ci/reims-go.exe
-
-  rolling-release:
-    needs: verify
-    if: needs.verify.outputs.rolling == 'true'
-    permissions:
-      contents: write
-    uses: ./.github/workflows/dev-release.yml

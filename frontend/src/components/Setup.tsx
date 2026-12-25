@@ -68,7 +68,7 @@ const FolderStep: React.FC<StepProps> = ({ locale, locales, state, tr, onLocale,
   const [busy, setBusy] = useState(false)
   // A market language pack for the OS language, looked up once on first launch.
   const [langPack, setLangPack] = useState<MarketCatalogItem | null>(null)
-  const [langPackOn, setLangPackOn] = useState(true)
+  const [langPackOn, setLangPackOn] = useState(false)
 
   const selectPath = (path: string, source: DataRootSelection['source'], immediate: boolean) => {
     setSelection((prev) => nextDataRootSelection(prev, path, source, immediate))

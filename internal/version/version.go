@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -21,7 +20,7 @@ import (
 var Version = "v0.3.1"
 
 const (
-	DefaultReleasesRepo = "Nwflower/Reims-Go"
+	DefaultReleasesRepo = "AllastorV/Reims-Go"
 	DefaultAPIBase      = "https://api.github.com"
 	DefaultWebBase      = "https://github.com"
 
@@ -67,14 +66,10 @@ type Source struct {
 }
 
 func DefaultSource() Source {
-	repo := os.Getenv("REIMS_GO_RELEASES_REPO")
-	if repo == "" {
-		repo = DefaultReleasesRepo
-	}
 	return Source{
 		APIBase: DefaultAPIBase,
 		WebBase: DefaultWebBase,
-		Repo:    repo,
+		Repo:    DefaultReleasesRepo,
 		Client:  netproxy.NewClient(),
 	}
 }

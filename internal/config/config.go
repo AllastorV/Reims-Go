@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/Nwflower/reims-go/internal/atomicfile"
@@ -73,11 +72,6 @@ func (c *Config) ShouldMinimizeToTray() bool {
 func DefaultDataRoot() string {
 	if v := os.Getenv("REIMS_GO_DATA_ROOT"); v != "" {
 		return v
-	}
-	if runtime.GOOS == "windows" {
-		if st, err := os.Stat(`D:\`); err == nil && st.IsDir() {
-			return `D:\Data\reims-go`
-		}
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {

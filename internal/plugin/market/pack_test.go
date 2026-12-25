@@ -78,8 +78,8 @@ func TestPackDirectorySignAndInstallRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("InstallArchive packed zip: %v", err)
 	}
-	if installed.Trust != plugin.TrustOfficial {
-		t.Fatalf("trust = %s, want official", installed.Trust)
+	if installed.Trust != plugin.TrustVerified {
+		t.Fatalf("trust = %s, want verified for an environment key", installed.Trust)
 	}
 }
 
@@ -110,10 +110,10 @@ func TestPackDirectoryRefusesBlockedPackage(t *testing.T) {
 func TestDefaultMarketURLsPointToReimsGoOrg(t *testing.T) {
 	t.Setenv(market.EnvPluginMarketURL, "")
 	urls := market.DefaultMarketURLs()
-	if len(urls) < 2 {
-		t.Fatalf("expected primary + mirror URLs, got %v", urls)
+	if len(urls) != 1 {
+		t.Fatalf("expected primary URL only, got %v", urls)
 	}
-	if !strings.Contains(urls[0], "reims-go/plugins") || !strings.Contains(urls[1], "reims-go/plugins") {
+	if !strings.Contains(urls[0], "reims-go/plugins") {
 		t.Fatalf("expected reims-go/plugins URLs, got %v", urls)
 	}
 	t.Setenv(market.EnvPluginMarketURL, "off")

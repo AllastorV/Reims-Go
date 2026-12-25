@@ -66,7 +66,8 @@ func TestSignedRecoveryIntegrity(t *testing.T) {
 
 func TestAppleRecoveryAssetURL(t *testing.T) {
 	for raw, want := range map[string]bool{
-		"http://oscdn.apple.com/recovery.dmg":              true,
+		"http://oscdn.apple.com/recovery.dmg":              false,
+		"https://oscdn.apple.com/recovery.dmg":             true,
 		"https://updates.cdn-apple.com/recovery.chunklist": true,
 		"http://updates.cdn-apple.com/recovery.chunklist":  false,
 		"http://oscdn.apple.com.example/recovery.dmg":      false,

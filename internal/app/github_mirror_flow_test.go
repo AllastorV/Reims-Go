@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -84,8 +83,8 @@ func TestAppGitHubMirrorConfigAndUpgradeCompatibility(t *testing.T) {
 	if got := a.GetGitHubMirrorConfig(); !got.Enabled || got.URL != "https://ghfast.top" {
 		t.Fatalf("enabled GetGitHubMirrorConfig() = %+v", got)
 	}
-	if dest := netproxy.RewriteGitHubURL(releaseURL); dest != "https://ghfast.top/"+releaseURL {
-		t.Fatalf("enabled destination = %q", dest)
+	if dest := netproxy.RewriteGitHubURL(releaseURL); dest != releaseURL {
+		t.Fatalf("mirror must stay off, destination = %q", dest)
 	}
 
 	persisted, err := config.Load(cfgPath)
@@ -117,8 +116,8 @@ func TestAppGitHubMirrorConfigAndUpgradeCompatibility(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	a.ctx = ctx
-	if _, err := a.TestGitHubMirror(netproxy.GitHubMirrorConfig{URL: "https://gh-proxy.org"}); !errors.Is(err, context.Canceled) {
-		t.Fatalf("TestGitHubMirror canceled context = %v, want context.Canceled", err)
+	if _, err := a.TestGitHubMirror(netproxy.GitHubMirrorConfig{URL: "https://gh-proxy.org"}); err == nil {
+		t.Fatal("TestGitHubMirror must fail while the mirror is disabled")
 	}
 }
 

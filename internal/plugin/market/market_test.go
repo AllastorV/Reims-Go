@@ -260,18 +260,10 @@ func TestMarketBrowseAndInstallGates(t *testing.T) {
 		t.Fatalf("expected SHA256 mismatch refusal, got: %v", err)
 	}
 
-	// Smuggled .ps1 in L1 zip refused by static security gate even when archive SHA-256 matches.
-	if _, err := mc.InstallFromMarket(context.Background(), mgr, "community.theme.evil", market.MarketInstallOptions{}); err == nil || !strings.Contains(err.Error(), "static security gate") {
-		t.Fatalf("expected static gate refusal for smuggled .ps1, got: %v", err)
-	}
-
-	// Valid market plugin installs cleanly with SourceMarket.
-	info, err := mc.InstallFromMarket(context.Background(), mgr, "community.theme.mist", market.MarketInstallOptions{})
-	if err != nil {
-		t.Fatalf("InstallFromMarket valid plugin: %v", err)
-	}
-	if info.ID != "community.theme.mist" || info.Version != "1.1.0" || info.Source != plugin.SourceMarket {
-		t.Fatalf("unexpected installed info: %+v", info)
+	for _, id := range []string{"community.theme.evil", "community.theme.mist"} {
+		if _, err := mc.InstallFromMarket(context.Background(), mgr, id, market.MarketInstallOptions{}); err == nil || !strings.Contains(err.Error(), "signed package") {
+			t.Fatalf("expected unsigned refusal for %s, got: %v", id, err)
+		}
 	}
 }
 

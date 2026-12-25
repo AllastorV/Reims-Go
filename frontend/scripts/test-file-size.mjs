@@ -18,7 +18,6 @@ const SKIP_DIRS = new Set(['.git', '.debug', 'node_modules', 'dist', 'build', 'w
 const OVERSIZE_FILES = {
   'frontend/scripts/test-auto-resolution.mjs': 785,
   'frontend/src/styles/app.css': 2145,
-  'scripts/ci/pr-review.mjs': 959,
 }
 
 function isGeneratedSource(relPath, raw) {

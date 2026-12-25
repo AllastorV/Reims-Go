@@ -588,6 +588,9 @@ func (a *App) onPluginSettingsChanged(pluginID, vmName string) {
 
 func clipboardPolicyFromMap(vals map[string]any) guesttools.ClipboardPolicy {
 	p := guesttools.DefaultClipboardPolicy()
+	p.Direction = guesttools.ClipboardHostToGuest
+	p.SyncImages = false
+	p.SyncFiles = false
 	if v, ok := vals["enabled"].(bool); ok {
 		p.Enabled = v
 	}

@@ -23,8 +23,7 @@ func (c *MarketClient) InstallFromMarket(ctx context.Context, mgr *plugin.Manage
 		return nil, fmt.Errorf("invalid plugin id %q", pluginID)
 	}
 
-	idx, source, stale, fetchErr := c.LoadIndex(ctx, opts.ForceRefresh)
-	vouched := c.vouches(source, stale)
+	idx, source, _, fetchErr := c.LoadIndex(ctx, opts.ForceRefresh)
 	if fetchErr != nil && source == "fallback" && len(idx.Plugins) == 0 {
 		return nil, fmt.Errorf("failed to fetch plugin market index: %w", fetchErr)
 	}
@@ -136,6 +135,9 @@ func (c *MarketClient) InstallFromMarket(ctx context.Context, mgr *plugin.Manage
 	}); err != nil {
 		return nil, err
 	}
+	if len(opts.Keyring) == 0 {
+		return nil, fmt.Errorf("market entry %s@%s: market installs require a signed package and no trusted signing key is configured", entry.ID, entry.Version)
+	}
 	if opts.OnPhase != nil {
 		opts.OnPhase(MarketPhaseInstall)
 	}
@@ -145,23 +147,11 @@ func (c *MarketClient) InstallFromMarket(ctx context.Context, mgr *plugin.Manage
 		ExpectedVersion: entry.Version,
 		HostVersion:     c.hostVersion,
 		Keyring:         opts.Keyring,
-		AllowUnsigned:   true,
-		IndexTrust:      indexTrust(entry, vouched),
+		AllowUnsigned:   false,
 	})
 }
 
 // CheckMarketCompatibility verifies platform and engines constraints before downloading.
 func CheckMarketCompatibility(entry MarketEntry, hostVersion string) (bool, string) {
 	return plugin.CheckHostCompatibility(entry.Platforms, entry.Engines, hostVersion)
-}
-
-// indexTrust is the trust an install inherits from a vouching index.
-func indexTrust(entry MarketEntry, vouched bool) plugin.TrustLevel {
-	if !vouched {
-		return ""
-	}
-	if entry.Trust == plugin.TrustOfficial || entry.Trust == plugin.TrustVerified {
-		return entry.Trust
-	}
-	return ""
 }

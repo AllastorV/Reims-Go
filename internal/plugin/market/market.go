@@ -51,22 +51,11 @@ type MarketClient struct {
 // or falls back to DefaultMarketIndexURL + DefaultMarketMirrorURL. Returning nil
 // means offline mode.
 func DefaultMarketURLs() []string {
-	raw := strings.TrimSpace(os.Getenv(EnvPluginMarketURL))
-	if raw == "" {
-		return []string{DefaultMarketIndexURL, DefaultMarketMirrorURL}
-	}
-	low := strings.ToLower(raw)
-	if low == "off" || low == "offline" || low == "none" || low == "0" {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(EnvPluginMarketURL))) {
+	case "off", "offline", "none", "0":
 		return nil
 	}
-	var out []string
-	for _, part := range strings.Split(raw, ",") {
-		u := strings.TrimSpace(part)
-		if u != "" {
-			out = append(out, u)
-		}
-	}
-	return out
+	return []string{DefaultMarketIndexURL}
 }
 
 // NewMarketClient constructs a lazy MarketClient (performs zero network I/O until queried).

@@ -159,6 +159,11 @@ func (a *App) EnablePlugin(id string, approveHighRisk bool) error {
 	if mgr == nil {
 		return errors.New("plugin manager not initialized")
 	}
+	if approveHighRisk {
+		if err := a.confirmHighRiskApproval(mgr, id); err != nil {
+			return err
+		}
+	}
 	return mgr.Enable(context.Background(), id, approveHighRisk)
 }
 

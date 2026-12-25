@@ -129,12 +129,16 @@ func appleRecoveryAssetURL(raw string) bool {
 		return false
 	}
 	host := strings.ToLower(u.Hostname())
-	// Apple Internet Recovery still issues HTTP URLs on this CDN. Recovery
-	// bytes are authenticated separately by Apple's signed chunklist.
-	if host == "oscdn.apple.com" {
-		return u.Scheme == "http" || u.Scheme == "https"
+	return u.Scheme == "https" && (host == "oscdn.apple.com" || strings.HasSuffix(host, ".cdn-apple.com"))
+}
+
+func upgradeRecoveryURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || !strings.EqualFold(u.Hostname(), "oscdn.apple.com") || !strings.EqualFold(u.Scheme, "http") {
+		return raw
 	}
-	return u.Scheme == "https" && strings.HasSuffix(host, ".cdn-apple.com")
+	u.Scheme = "https"
+	return u.String()
 }
 
 // fetchRecoveryAsset performs Apple's 2-step osrecovery handshake to obtain
@@ -236,6 +240,9 @@ func fetchRecoveryAssetOnce(ctx context.Context, client *http.Client, baseURL, b
 	}
 	if kv["AU"] == "" {
 		return nil, errors.New("osrecovery response missing asset URL (AU)")
+	}
+	if baseURL == osRecoveryBaseURL {
+		kv["AU"], kv["CU"] = upgradeRecoveryURL(kv["AU"]), upgradeRecoveryURL(kv["CU"])
 	}
 	if baseURL == osRecoveryBaseURL && (!appleRecoveryAssetURL(kv["AU"]) || !appleRecoveryAssetURL(kv["CU"])) {
 		return nil, errors.New("osrecovery returned an untrusted recovery asset or chunklist URL")

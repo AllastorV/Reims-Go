@@ -26,12 +26,11 @@ import (
 )
 
 const (
-	DefaultReleasesRepo  = "reims-go/reims-vgpu"
-	fallbackReleasesRepo = "Nwflower/Reims-Go"
-	DefaultAPIBase       = "https://api.github.com"
-	DefaultWebBase       = "https://github.com"
-	runtimeTagPrefix     = "runtime-"
-	sumsAsset            = fetch.SumsAsset
+	DefaultReleasesRepo = "reims-go/reims-vgpu"
+	DefaultAPIBase      = "https://api.github.com"
+	DefaultWebBase      = "https://github.com"
+	runtimeTagPrefix    = "runtime-"
+	sumsAsset           = fetch.SumsAsset
 )
 
 var errRateLimited = fetch.ErrGitHubRateLimited
@@ -69,14 +68,10 @@ type Source struct {
 
 // DefaultSource returns the default GitHub runtime source.
 func DefaultSource() Source {
-	repo := os.Getenv("REIMS_GO_RUNTIME_RELEASES_REPO")
-	if repo == "" {
-		repo = DefaultReleasesRepo
-	}
 	return Source{
 		APIBase: DefaultAPIBase,
 		WebBase: DefaultWebBase,
-		Repo:    repo,
+		Repo:    DefaultReleasesRepo,
 		Client:  netproxy.NewClient(),
 	}
 }
@@ -133,21 +128,9 @@ func (s Source) webBase() string {
 }
 
 // ListRemote lists published runtime packages, newest first. Alpha runtimes
-// are included only when includeAlpha is set. If the default repository cannot
-// be listed, it tries the original Reims-Go releases repository.
+// are included only when includeAlpha is set.
 func (s Source) ListRemote(ctx context.Context, includeAlpha bool) ([]Remote, error) {
-	list, err := s.listRemote(ctx, includeAlpha)
-	if err == nil || s.Repo != DefaultReleasesRepo || ctx.Err() != nil {
-		return list, err
-	}
-
-	fallback := s
-	fallback.Repo = fallbackReleasesRepo
-	list, fallbackErr := fallback.listRemote(ctx, includeAlpha)
-	if fallbackErr != nil {
-		return nil, fmt.Errorf("%s: %w; %s: %w", s.Repo, err, fallback.Repo, fallbackErr)
-	}
-	return list, nil
+	return s.listRemote(ctx, includeAlpha)
 }
 
 func (s Source) listRemote(ctx context.Context, includeAlpha bool) ([]Remote, error) {
