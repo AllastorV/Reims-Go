@@ -127,11 +127,11 @@ func defGuestTools(ver string, cb HostCallbacks, desiredFn func(string, bool) bo
 			Icon:           iconGuestTools,
 			Provides:       []plugin.ServiceProvision{{Service: ServiceGuestToolsTransport, Version: "1.0.0"}},
 			Permissions:    []string{"vm:intent", "fs:shared", "ui:slot"},
-			DefaultEnabled: true,
+			DefaultEnabled: false,
 		},
 		Source:  plugin.SourceBuiltin,
 		Trust:   plugin.TrustOfficial,
-		Desired: desiredFn(IDGuestTools, true),
+		Desired: desiredFn(IDGuestTools, false),
 		Activate: func(_ context.Context, sc *plugin.Scope) error {
 			var srv *guesttools.Server
 			if cb.EnsureGuestTools != nil {
@@ -157,6 +157,9 @@ func defGuestTools(ver string, cb HostCallbacks, desiredFn func(string, bool) bo
 					p, ok := raw.(plugin.BeforeStartPayload)
 					if !ok || p.VMDir == "" || p.DriverID != IDDriverReimsMacOS {
 						return nil, nil
+					}
+					if reims.HasIsolationArgs(p.ExtraArgs) {
+						return plugin.StartIntent{PluginID: IDGuestTools, Env: map[string]string{}, ClearKeys: []string{"guest-tools-network", "reimstools"}}, nil
 					}
 					if cb.EnsureGuestTools == nil || cb.LoadAndRegisterGuestTools == nil {
 						return nil, nil
@@ -240,7 +243,7 @@ func defClipboard(ver string, desiredFn func(string, bool) bool) plugin.PluginDe
 			Icon:           iconClipboard,
 			Requires:       []plugin.ServiceRequirement{{Service: ServiceGuestToolsTransport, Version: "^1.0.0"}},
 			Permissions:    []string{"host:clipboard", "ui:slot"},
-			DefaultEnabled: true,
+			DefaultEnabled: false,
 			Settings: &plugin.SettingsSchema{
 				Title: plugin.LocalizedText{ZhCN: "剪贴板互通", EnUS: "Clipboard Sync"},
 				Scope: "app",
@@ -307,7 +310,7 @@ func defClipboard(ver string, desiredFn func(string, bool) bool) plugin.PluginDe
 		},
 		Source:  plugin.SourceBuiltin,
 		Trust:   plugin.TrustOfficial,
-		Desired: desiredFn(IDClipboard, true),
+		Desired: desiredFn(IDClipboard, false),
 		Activate: func(_ context.Context, sc *plugin.Scope) error {
 			rawSvc, ok := sc.Lookup(ServiceGuestToolsTransport)
 			if !ok {

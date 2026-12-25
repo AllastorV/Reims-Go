@@ -247,6 +247,11 @@ func cleanMainNetwork(extra string) ([]string, error) {
 				i++
 				continue
 			}
+			if arg == "-set" && value == isolationRestrictSet {
+				clean = append(clean, arg, value)
+				i++
+				continue
+			}
 			if arg == "-set" && strings.HasPrefix(value, "netdev.net0.") {
 				if value != "netdev.net0.ipv6=on" && value != "netdev.net0.ipv6=off" {
 					return nil, networkError("args_custom_override", nil)

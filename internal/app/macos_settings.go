@@ -646,6 +646,9 @@ func (a *App) applyPacketNetwork(ctx context.Context, c networkControlClient, d 
 	if err != nil {
 		return errors.Join(err, restoreRecord())
 	}
+	if mode != "nat" {
+		extra = reims.StripIsolationArgs(extra)
+	}
 	network := mode == "nat"
 	verifyMode := mode
 	if mode == "bridge" {

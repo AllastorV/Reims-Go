@@ -1,0 +1,4 @@
+{
+  "prepare": "npm ci && npx playwright install chromium && rm -rf \"$SANDBOX_DEPS/node_modules\" && mv node_modules \"$SANDBOX_DEPS/\"",
+  "test": "ln -s \"$SANDBOX_DEPS/node_modules\" node_modules && npx vitest run && npx playwright test"
+}

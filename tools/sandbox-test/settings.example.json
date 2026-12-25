@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(sftp:*)",
+      "Bash(*-Prepare*)",
+      "Bash(*-AllowNetwork*)"
+    ]
+  }
+}

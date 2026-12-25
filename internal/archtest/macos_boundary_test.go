@@ -42,6 +42,7 @@ var macosSourceFiles = map[string][]string{
 	},
 	"internal/cli": {
 		"internal/cli/installer.go",
+		"internal/cli/isolation.go",
 		"internal/cli/macos_native.go",
 		"internal/cli/plugin.go",
 	},
