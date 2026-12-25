@@ -17,7 +17,7 @@ import (
 
 const sshUserFileName = ".reims-go-ssh-user"
 
-var safeSSHUserRe = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+var safeSSHUserRe = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$`)
 
 func sshHostAlias(driverID, vmName string) string {
 	var b strings.Builder
@@ -145,8 +145,16 @@ func (a *App) OpenSSHTerminal(driverID, name, user string) error {
 		target = user + "@" + sshHost
 	}
 	portStr := fmt.Sprintf("%d", sshPort)
-	spec := terminalLaunch(exec.LookPath, name, "ssh", "-p", portStr, target)
-	if err := exec.Command(spec.exe, spec.args...).Start(); err != nil {
+	sshExe, err := exec.LookPath("ssh")
+	if err != nil {
+		return fmt.Errorf("ssh was not found: %w", err)
+	}
+	spec := terminalLaunch(exec.LookPath, name, sshExe, "-p", portStr, "--", target)
+	cmd := exec.Command(spec.exe, spec.args...)
+	if home, err := os.UserHomeDir(); err == nil {
+		cmd.Dir = home
+	}
+	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("open SSH terminal: %w", err)
 	}
 	a.emitVMLogForDriver(driverID, name, fmt.Sprintf("Opened SSH terminal (%s -p %s)", target, portStr))

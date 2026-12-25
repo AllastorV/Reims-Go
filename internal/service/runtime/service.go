@@ -174,6 +174,9 @@ func (s *Service) FetchAndInstall(ctx context.Context, cfg *config.Config, commi
 		if err != nil {
 			return FetchResult{}, err
 		}
+		if !strings.EqualFold(inst.Commit, picked.Commit) {
+			return FetchResult{}, fmt.Errorf("runtime archive commit %s does not match release %s", inst.Commit, picked.Commit)
+		}
 		_ = os.Remove(path)
 		res.Commit = inst.Commit
 		res.Downloaded = true

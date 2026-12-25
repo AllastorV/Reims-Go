@@ -199,6 +199,12 @@ func (d *ReimsMacOSDriver) CloneCoW(ctx context.Context, sourceName, cloneName s
 	if err != nil {
 		return err
 	}
+	if reims.HasIsolationArgs(src.ExtraArgs) && !reims.HasIsolationArgs(cloned.ExtraArgs) {
+		isolated := strings.TrimSpace(cloned.ExtraArgs + " -set netdev.net0.restrict=on")
+		if err := c.Set(ctx, reims.SetOpts{Name: cloneName, ExtraArgs: &isolated}, stdout, stderr); err != nil {
+			return fmt.Errorf("keep isolation on clone %s: %w", cloneName, err)
+		}
+	}
 	if err := driver.WriteOwnerDriver(cloned.Directory, d.ID()); err != nil {
 		return err
 	}

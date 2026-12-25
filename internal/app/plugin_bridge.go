@@ -191,6 +191,17 @@ func (a *App) PanelBridgeCall(pluginID, method string, params map[string]any) (a
 		if err != nil {
 			return nil, err
 		}
+		shown := rawURL
+		if len(shown) > 300 {
+			shown = shown[:300] + "..."
+		}
+		ok, err := a.confirmHighRiskDialog("Open link from plugin", fmt.Sprintf("Plugin %s wants to open:\n\n%s\n\nOpen it?", pluginID, shown))
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, errHighRiskNotConfirmed
+		}
 		if err := a.OpenURL(rawURL); err != nil {
 			return nil, err
 		}

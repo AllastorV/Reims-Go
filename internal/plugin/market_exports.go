@@ -39,7 +39,3 @@ func TrustSortRank(t TrustLevel) int {
 		return 0
 	}
 }
-
-func trustSortRank(t TrustLevel) int {
-	return TrustSortRank(t)
-}

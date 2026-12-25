@@ -646,8 +646,8 @@ func (a *App) applyPacketNetwork(ctx context.Context, c networkControlClient, d 
 	if err != nil {
 		return errors.Join(err, restoreRecord())
 	}
-	if mode != "nat" {
-		extra = reims.StripIsolationArgs(extra)
+	if mode != "nat" && reims.HasIsolationArgs(extra) {
+		return errors.Join(errors.New("isolated VM: remove -set netdev.net0.restrict=on from extra args before changing the network mode"), restoreRecord())
 	}
 	network := mode == "nat"
 	verifyMode := mode

@@ -19,6 +19,10 @@ func (m *Manager) InstallLocalArchive(ctx context.Context, archivePath string, o
 
 // InstallArchiveWithSource transactionally installs a .zip plugin package and
 // records its origin source (SourceLocal or SourceMarket) in state.json.
+func (m *Manager) Keyring() []SigningKey {
+	return append([]SigningKey(nil), m.opts.Keyring...)
+}
+
 func (m *Manager) InstallArchiveWithSource(ctx context.Context, archivePath string, source SourceKind, opts PackageInstallOptions) (*PluginInfo, error) {
 	if source == "" {
 		source = SourceLocal
@@ -29,7 +33,12 @@ func (m *Manager) InstallArchiveWithSource(ctx context.Context, archivePath stri
 	if len(opts.Keyring) == 0 {
 		opts.Keyring = m.opts.Keyring
 	}
-	opts.AllowUnsigned = true
+	if source == SourceMarket {
+		opts.RequireSigned = true
+		opts.AllowUnsigned = false
+	} else {
+		opts.AllowUnsigned = true
+	}
 
 	installed, err := InstallArchive(m.layout, archivePath, opts)
 	if err != nil {

@@ -68,8 +68,6 @@ func AutoInstallDefinition(ver string, cb builtin.HostCallbacks, desired bool) p
 				"ui:notify",
 				"task:progress",
 				"fs:plugin_data",
-				"net:https://modelscope.cn",
-				"net:https://hf-mirror.com",
 				"net:https://github.com",
 				"net:https://objects.githubusercontent.com",
 				"net:https://release-assets.githubusercontent.com",

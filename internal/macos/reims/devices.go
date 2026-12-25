@@ -135,6 +135,9 @@ func (c *Client) ChangeExtraDevice(ctx context.Context, vm VMDetail, action, val
 		var release func()
 		switch action {
 		case "nat":
+			if HasIsolationArgs(vm.ExtraArgs) {
+				return nil, errors.New("isolated VM: extra NAT devices are not allowed")
+			}
 			if !validNATNetwork(d.Value, devices) {
 				return nil, errors.New(i18n.T(c.Locale, "devices.subnet"))
 			}

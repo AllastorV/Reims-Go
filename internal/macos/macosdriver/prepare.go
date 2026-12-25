@@ -158,6 +158,14 @@ func (d *ReimsMacOSDriver) startWithHost(ctx context.Context, req driver.StartRe
 			return driver.StartResult{}, fmt.Errorf("clear native aspect lock record: %w", err)
 		}
 	}
+	if reims.HasIsolationArgs(cur.ExtraArgs) || reims.HasIsolationArgs(reconciled.ExtraArgs) {
+		if !reims.HasIsolationArgs(reconciled.ExtraArgs) {
+			return driver.StartResult{}, fmt.Errorf("isolated VM %s lost its network restriction during start", ref.Name)
+		}
+		if err := c.VerifyIsolatedStart(ctx, ref.Name); err != nil {
+			return driver.StartResult{}, err
+		}
+	}
 	if err := c.StartWithCompatOptions(ctx, ref.Name, reims.StartOpts{Headless: headless}, stdout, stderr, func(msg string) { startLog(stderr, msg) }); err != nil {
 		return driver.StartResult{}, err
 	}

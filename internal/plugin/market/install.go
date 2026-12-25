@@ -136,6 +136,12 @@ func (c *MarketClient) InstallFromMarket(ctx context.Context, mgr *plugin.Manage
 		return nil, err
 	}
 	if len(opts.Keyring) == 0 {
+		opts.Keyring = mgr.Keyring()
+	}
+	if len(opts.Keyring) == 0 {
+		opts.Keyring = plugin.DefaultKeyring()
+	}
+	if len(opts.Keyring) == 0 {
 		return nil, fmt.Errorf("market entry %s@%s: market installs require a signed package and no trusted signing key is configured", entry.ID, entry.Version)
 	}
 	if opts.OnPhase != nil {

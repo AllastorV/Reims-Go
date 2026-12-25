@@ -4,8 +4,12 @@
       "Bash(ssh:*)",
       "Bash(scp:*)",
       "Bash(sftp:*)",
-      "Bash(*-Prepare*)",
-      "Bash(*-AllowNetwork*)"
+      "Bash(*ssh.exe*)",
+      "Bash(*reims-go*vm set*)",
+      "Bash(*reims-go*vm create*)",
+      "Bash(*reims-go*vm import*)",
+      "Bash(*reims-go*plugin*)",
+      "Bash(*reims-go*runtime*)"
     ]
   }
 }

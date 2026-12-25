@@ -186,9 +186,13 @@ func TestOfficialMarketSidecarPinSurvivesRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	code := []byte("MZ-sidecar-fixture")
-	archive := makePluginZip(t, map[string][]byte{"plugin.json": manifest, "bin/test.exe": code}, nil, false)
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive := makePluginZip(t, map[string][]byte{"plugin.json": manifest, "bin/test.exe": code}, priv, false)
 	mgr := open()
-	info, err := mgr.InstallArchiveWithSource(ctx, archive, plugin.SourceMarket, plugin.PackageInstallOptions{IndexTrust: plugin.TrustOfficial})
+	info, err := mgr.InstallArchiveWithSource(ctx, archive, plugin.SourceMarket, plugin.PackageInstallOptions{Keyring: []plugin.SigningKey{{Trust: plugin.TrustOfficial, PublicKey: pub}}})
 	if err != nil {
 		t.Fatal(err)
 	}

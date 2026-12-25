@@ -1,6 +1,10 @@
 package packetbridge
 
 import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/Nwflower/reims-go/internal/networkmsg"
@@ -12,4 +16,21 @@ func RequireUnixEndpoint(socketPath string, legacyPort int) error {
 		return networkmsg.Error("legacy_transport", nil)
 	}
 	return nil
+}
+
+func RemoveStaleSocket(socketPath string) error {
+	if !filepath.IsAbs(socketPath) {
+		return networkmsg.Error("legacy_transport", nil)
+	}
+	fi, err := os.Lstat(socketPath)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if fi.Mode().IsRegular() || fi.IsDir() || fi.Mode()&os.ModeSymlink != 0 {
+		return networkmsg.Error("legacy_transport", fmt.Errorf("%s is not a socket", socketPath))
+	}
+	return os.Remove(socketPath)
 }

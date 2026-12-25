@@ -324,7 +324,9 @@ func openBridgeListener(cfg *Config) (net.Listener, error) {
 	if err := os.MkdirAll(filepath.Dir(cfg.SocketPath), 0o755); err != nil {
 		return nil, networkmsg.Error("packet_loopback", err)
 	}
-	_ = os.Remove(cfg.SocketPath)
+	if err := RemoveStaleSocket(cfg.SocketPath); err != nil {
+		return nil, networkmsg.Error("packet_loopback", err)
+	}
 	l, err := net.Listen("unix", cfg.SocketPath)
 	if err != nil {
 		return nil, networkmsg.Error("packet_loopback", err)

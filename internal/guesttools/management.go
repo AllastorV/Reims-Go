@@ -43,7 +43,9 @@ func listenManagementEndpoint(sockPath string, port int) (net.Listener, string, 
 	if err := os.MkdirAll(filepath.Dir(sockPath), 0o755); err != nil {
 		return nil, "", 0, err
 	}
-	_ = os.Remove(sockPath)
+	if err := packetbridge.RemoveStaleSocket(sockPath); err != nil {
+		return nil, "", 0, err
+	}
 	l, err := net.Listen("unix", sockPath)
 	if err != nil {
 		return nil, "", 0, err

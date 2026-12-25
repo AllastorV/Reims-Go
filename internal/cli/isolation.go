@@ -37,6 +37,7 @@ func cmdVMIsolation(cfg *config.Config, loc i18n.Locale, args []string) error {
 	if err != nil {
 		return err
 	}
+	rep.State = vm.State
 	if !reims.HasIsolationArgs(vm.ExtraArgs) {
 		rep.Isolated = false
 		rep.Issues = append(rep.Issues, reims.IsolationIssue{Code: "not_saved", Detail: "extra args lack -set netdev.net0.restrict=on"})

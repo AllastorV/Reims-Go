@@ -1,6 +1,7 @@
 package netproxy
 
 import (
+	"errors"
 	"net"
 	"net/http"
 	"net/url"
@@ -42,7 +43,17 @@ func NewTransport() *http.Transport {
 // NewClient returns an http.Client using NewTransport wrapped with optional
 // GitHub mirror rewriting.
 func NewClient() *http.Client {
-	return &http.Client{Transport: WrapRoundTripper(NewTransport())}
+	return &http.Client{Transport: WrapRoundTripper(NewTransport()), CheckRedirect: noDowngradeRedirect}
+}
+
+func noDowngradeRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return errors.New("too many redirects")
+	}
+	if prev := via[len(via)-1]; prev.URL.Scheme == "https" && req.URL.Scheme != "https" {
+		return errors.New("redirect from HTTPS to plain HTTP is not allowed")
+	}
+	return nil
 }
 
 // parseWindowsProxyServer parses Windows Internet Settings ProxyServer values:

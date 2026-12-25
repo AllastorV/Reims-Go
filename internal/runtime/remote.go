@@ -280,6 +280,9 @@ func (s Source) listRemoteWeb(ctx context.Context, includeAlpha bool) ([]Remote,
 		}
 		for _, m := range reExpandedAssetHref.FindAllStringSubmatch(expHTML, -1) {
 			href := m[1]
+			if !strings.HasPrefix(href, "/"+s.Repo+"/releases/download/"+tag+"/") || strings.Contains(href, "..") {
+				continue
+			}
 			name := path.Base(href)
 			dl := web + href
 			switch {

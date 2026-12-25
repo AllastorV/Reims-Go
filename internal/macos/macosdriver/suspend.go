@@ -142,6 +142,11 @@ func (d *ReimsMacOSDriver) resumeLocked(ctx context.Context, c *reims.Client, ac
 			c.Env = append(c.Env, vmstart.CloseRequestEnv(cur.Name)...)
 		}
 	}
+	if reims.HasIsolationArgs(cur.ExtraArgs) {
+		if err := c.VerifyIsolatedStart(ctx, cur.Name); err != nil {
+			return driver.StartResult{}, err
+		}
+	}
 	prep, err := startprep.New(cfg, func(line string) { startLog(stdout, line) })
 	if err != nil {
 		return driver.StartResult{}, err

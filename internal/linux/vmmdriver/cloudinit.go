@@ -10,7 +10,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
+)
+
+var (
+	cloudInitUserRe = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,31}$`)
+	cloudInitKeyRe  = regexp.MustCompile(`^(ssh-[a-z0-9-]+|ecdsa-sha2-nistp[0-9]+|sk-[a-z0-9@.-]+) [A-Za-z0-9+/=]+( [^\r\n\x00]*)?$`)
 )
 
 // ensureDefaultCloudInit generates a minimal NoCloud user-data/meta-data seed
@@ -24,6 +30,13 @@ func ensureDefaultCloudInit(vmDir, vmName, distroSlug, sshUser, explicitPubKey s
 	pubKey, err := resolveOrGenerateSSHPublicKey(vmDir, explicitPubKey)
 	if err != nil {
 		return nil, user, err
+	}
+	if !cloudInitUserRe.MatchString(user) {
+		return nil, user, fmt.Errorf("invalid SSH user %q", user)
+	}
+	pubKey = strings.TrimSpace(pubKey)
+	if !cloudInitKeyRe.MatchString(pubKey) {
+		return nil, user, fmt.Errorf("SSH public key must be a single ssh-* or ecdsa-* line")
 	}
 
 	ciDir := filepath.Join(vmDir, "cloud-init")

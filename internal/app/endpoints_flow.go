@@ -3,7 +3,9 @@ package app
 import (
 	"fmt"
 	"net/netip"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -41,7 +43,7 @@ func terminalLaunch(lookPath func(string) (string, error), title string, argv ..
 	if wt, err := lookPath("wt.exe"); err == nil {
 		return launchSpec{exe: wt, args: append([]string{"new-tab", "--title", title}, argv...)}
 	}
-	return launchSpec{exe: "cmd.exe", args: append([]string{"/k"}, argv...)}
+	return launchSpec{exe: systemCmdExe(), args: append([]string{"/k"}, argv...)}
 }
 
 // rdpTarget is the `host:port` argument of mstsc.exe, with IPv6 in brackets.
@@ -207,4 +209,11 @@ func (a *App) GetVMEndpointCommand(driverID, name, kind string) (string, error) 
 		return "", err
 	}
 	return endpointCommandLine(ep)
+}
+
+func systemCmdExe() string {
+	if root := os.Getenv("SystemRoot"); root != "" {
+		return filepath.Join(root, "System32", "cmd.exe")
+	}
+	return "cmd.exe"
 }

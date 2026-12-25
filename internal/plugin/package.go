@@ -62,6 +62,7 @@ type PackageInstallOptions struct {
 	HostVersion     string
 	Keyring         []SigningKey
 	AllowUnsigned   bool
+	RequireSigned   bool
 	// IndexTrust is the trust a first-party market index vouches for. The
 	// caller sets it only after the archive matched that index's SHA-256, so
 	// it stands in for a signature. A valid signature still takes precedence
@@ -198,6 +199,9 @@ func InstallArchive(layout PluginsLayout, archivePath string, opts PackageInstal
 	trust := TrustCommunity
 	sigPath := filepath.Join(stageDir, "SHA256SUMS.sig")
 	if sigRaw, sigErr := os.ReadFile(sigPath); sigErr == nil {
+		if opts.RequireSigned && len(opts.Keyring) == 0 {
+			return nil, errors.New("signed package required but no trusted signing key is configured")
+		}
 		if len(opts.Keyring) > 0 {
 			t, vErr := verifyEd25519Signature(sumsRaw, sigRaw, opts.Keyring)
 			if vErr != nil {
@@ -209,12 +213,10 @@ func InstallArchive(layout PluginsLayout, archivePath string, opts PackageInstal
 		}
 	} else if !errors.Is(sigErr, os.ErrNotExist) {
 		return nil, sigErr
+	} else if opts.RequireSigned {
+		return nil, errors.New("unsigned plugin package rejected: a signed package is required")
 	} else if !opts.AllowUnsigned && len(opts.Keyring) > 0 {
 		return nil, errors.New("unsigned plugin package rejected by policy")
-	}
-	if (opts.IndexTrust == TrustOfficial || opts.IndexTrust == TrustVerified) &&
-		trustSortRank(opts.IndexTrust) > trustSortRank(trust) {
-		trust = opts.IndexTrust
 	}
 
 	// Validate entry file(s) existence and compute entry hash for high-risk display and approval pinning.
